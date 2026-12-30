@@ -17,3 +17,13 @@ seerr_secret_manager_validate_certs: true
 seerr_secret_manager_kv_mount: "secret"
 seerr_secret_manager_secret_path: "seerr"
 seerr_secret_manager_api_key_field: "api_key"
+
+#Variables for sign in using Jellyfin
+seerr_jellyfin_hostname: my.jellyfin.host
+seerr_jellyfin_port: 8096
+seerr_jellyfin_enable_ssl: false
+seerr_jellyfin_email: ""
+seerr_jellyfin_user: "admin"
+seerr_jellyfin_password: "mypassword"
+seerr_jellyfin_url_base: ""
+seerr_server_type: 2 #Jellyfin

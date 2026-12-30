@@ -1,0 +1,44 @@
+---
+- name: Wait for Seerr API to become available.
+  ansible.builtin.wait_for:
+    host: 127.0.0.1
+    port: 5055
+    delay: 5
+    timeout: 60
+
+- name: Read Seerr config to extract API Key.
+  ansible.builtin.slurp:
+    src: /var/lib/seerr/settings.json
+  register: _seerr_config
+
+- name: Extract API Key.
+  ansible.builtin.set_fact: 
+    _seerr_api_key: >-
+      {{ 
+        (_seerr_config.content | b64decode) 
+        | regex_search('"apiKey": "(.*?)",', '\1') | first  
+      }}
+  no_log: true
+
+- name: Sing in using Jellyfin
+  ansible.builtin.uri:
+    url: "http://localhost:5055/api/v1/auth/jellyfin"
+    method: POST
+    headers:
+      Content-type: "application/json"
+    body_format: json
+    body: 
+      username: "{{ seerr_jellyfin_user }}"
+      password: "{{ seerr_jellyfin_password }}"
+      hostname: "{{ seerr_jellyfin_hostname }}"
+      port: "{{ seerr_jellyfin_port }}"
+      urlBase: "{{ seerr_jellyfin_url_base }}"
+      useSsl: "{{ seerr_jellyfin_enable_ssl }}"
+      email: "{{ seerr_jellyfin_email }}"
+      serverType: "{{ seerr_server_type }}"
+    status_code: 200
+  register: _seerr_jellyfin_current_config
+  no_log: true
+
+
+  

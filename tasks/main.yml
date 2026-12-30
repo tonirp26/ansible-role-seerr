@@ -5,3 +5,6 @@
 - name: Configure Secret Manager.
   ansible.builtin.import_tasks: secret_manager.yml
   when: seerr_enable_secret_manager is true
+
+- name: Configure multimedia server
+  ansible.builtin.import_tasks: multimedia_server.yml
