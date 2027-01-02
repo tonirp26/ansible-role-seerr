@@ -1,6 +1,6 @@
 ---
-# Variables for seerr installation.
-# pnpm version must match the "packageManager" field in seerr's package.json.
+# Variables for Seerr installation.
+# pnpm version must match the "packageManager" field in Seerr's package.json.
 seerr_pnpm_version: "10.24.0"
 seerr_repository_url: "https://github.com/seerr-team/seerr.git"
 seerr_install_dir: "/opt/seerr"
@@ -8,8 +8,8 @@ seerr_version: "3.5.2"
 seerr_systemd_template: seerr.service.j2
 seerr_config_template: seerr.conf.j2
 
-# Read the seerr API key from secret_manager (KV v2) instead of using the one
-# seerr generates. The secret must already exist in secret_manager.
+# Read the Seerr API key from Secret Manager (KV v2) instead of using the one
+# Seerr generates. The secret must already exist in Secret Manager.
 seerr_enable_secret_manager: false
 seerr_secret_manager_addr: "{{ lookup('ansible.builtin.env', 'BAO_ADDR') | default('http://127.0.0.1:8200', true) }}"
 seerr_secret_manager_token: "{{ lookup('ansible.builtin.env', 'BAO_TOKEN') }}"
@@ -18,7 +18,8 @@ seerr_secret_manager_kv_mount: "secret"
 seerr_secret_manager_secret_path: "seerr"
 seerr_secret_manager_api_key_field: "api_key"
 
-seerr_server_type: 2 #Jellyfin
+seerr_configure_jellyfin: false
+seerr_server_type: 2 # Jellyfin
 
 # Variables for sign in using Jellyfin
 seerr_jellyfin_hostname: my.jellyfin.host
@@ -28,3 +29,7 @@ seerr_jellyfin_email: ""
 seerr_jellyfin_user: "admin"
 seerr_jellyfin_password: "mypassword"
 seerr_jellyfin_url_base: ""
+
+# Names of the Jellyfin libraries to enable, as shown in Jellyfin.
+# Leave empty to enable all of them. Removing a name does not disable the library.
+seerr_jellyfin_libraries: []

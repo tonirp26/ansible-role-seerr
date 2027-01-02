@@ -8,13 +8,13 @@
   retries: 12
   delay: 5
 
-- name: Read Seerr config to extract API Key.
+- name: Read Seerr config to extract the API key.
   ansible.builtin.slurp:
     src: /var/lib/seerr/settings.json
   register: _seerr_config
   no_log: true
 
-- name: Extract API Key.
+- name: Extract the API key.
   ansible.builtin.set_fact:
     _seerr_api_key: >-
       {{
@@ -29,12 +29,10 @@
     method: GET
   register: _seerr_public_settings
 
-- name: Sign in using Jellyfin
+- name: Sign in using Jellyfin.
   ansible.builtin.uri:
     url: "http://localhost:5055/api/v1/auth/jellyfin"
     method: POST
-    headers:
-      Content-type: "application/json"
     body_format: json
     body:
       username: "{{ seerr_jellyfin_user }}"
@@ -48,3 +46,74 @@
     status_code: 200
   no_log: true
   when: _seerr_public_settings.json.mediaServerType == 4  # NOT_CONFIGURED
+
+- name: Sync Jellyfin library list.
+  ansible.builtin.uri:
+    url: "http://localhost:5055/api/v1/settings/jellyfin/library/sync"
+    method: POST
+    headers:
+      X-Api-Key: "{{ _seerr_api_key }}"
+    status_code: 200
+  no_log: true
+
+- name: Get Jellyfin libraries.
+  ansible.builtin.uri:
+    url: "http://localhost:5055/api/v1/settings/jellyfin/library"
+    method: GET
+    headers:
+      X-Api-Key: "{{ _seerr_api_key }}"
+  register: _seerr_jellyfin_available_libraries
+  no_log: true
+
+- name: Ensure desired Jellyfin libraries exist.
+  ansible.builtin.assert:
+    that:
+      - item in (_seerr_jellyfin_available_libraries.json | map(attribute='name') | list)
+    fail_msg: "Library '{{ item }}' does not exist in Jellyfin."
+    quiet: true
+  loop: "{{ seerr_jellyfin_libraries }}"
+
+- name: Ensure desired Jellyfin libraries are enabled.
+  ansible.builtin.uri:
+    url: "http://localhost:5055/api/v1/settings/jellyfin/library/{{ item.id }}"
+    method: PUT
+    headers:
+      X-Api-Key: "{{ _seerr_api_key }}"
+    body_format: json
+    body:
+      enabled: true
+  loop: "{{ _seerr_jellyfin_available_libraries.json }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+  changed_when: true
+  register: _seerr_jellyfin_activated_libraries
+  when:
+    - seerr_jellyfin_libraries | length == 0 or item.name in seerr_jellyfin_libraries
+    - not item.enabled
+
+- name: Complete the Seerr setup wizard.
+  ansible.builtin.uri:
+    url: "http://localhost:5055/api/v1/settings/initialize"
+    method: POST
+    headers:
+      X-Api-Key: "{{ _seerr_api_key }}"
+  changed_when: true
+  no_log: true
+  when: not _seerr_public_settings.json.initialized
+
+- name: Start a full Jellyfin library scan.
+  ansible.builtin.uri:
+    url: "http://localhost:5055/api/v1/settings/jellyfin/sync"
+    method: POST
+    headers:
+      X-Api-Key: "{{ _seerr_api_key }}"
+    body_format: json
+    body:
+      start: true
+    status_code: 200
+  no_log: true
+  changed_when: true
+  when: >-
+    _seerr_jellyfin_activated_libraries is changed
+    or not _seerr_public_settings.json.initialized
