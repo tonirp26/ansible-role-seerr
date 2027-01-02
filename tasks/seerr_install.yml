@@ -1,5 +1,5 @@
 ---
-- name: Ensure required seerr dependencies are present.
+- name: Ensure required Seerr dependencies are present.
   ansible.builtin.apt:
     name:
       - acl
@@ -21,7 +21,7 @@
     create_home: true
     system: true
 
-- name: Ensure seerr data directory exists.
+- name: Ensure Seerr data directory exists.
   ansible.builtin.file:
     path: /var/lib/seerr
     state: directory
@@ -29,7 +29,7 @@
     group: seerr
     mode: "0775"
 
-- name: Ensure seerr installation directory is present.
+- name: Ensure Seerr installation directory is present.
   ansible.builtin.file:
     path: "{{ seerr_install_dir }}"
     state: directory
@@ -37,7 +37,7 @@
     group: seerr
     mode: "0755"
 
-- name: Clone seerr github repository.
+- name: Clone Seerr github repository.
   ansible.builtin.git:
     repo: "{{ seerr_repository_url }}"
     dest: "{{ seerr_install_dir }}"
@@ -48,7 +48,7 @@
   notify: Restart seerr
 
 # The marker is written only after a successful build, so failed builds are retried.
-- name: Read the commit of the last successful seerr build.
+- name: Read the commit of the last successful Seerr build.
   ansible.builtin.slurp:
     src: "{{ seerr_install_dir }}/dist/.built_commit"
   register: seerr_built_commit
@@ -65,7 +65,7 @@
     CYPRESS_INSTALL_BINARY: "0"
   changed_when: true
 
-- name: Build seerr project.
+- name: Build Seerr project.
   ansible.builtin.command:
     cmd: pnpm build
     chdir: "{{ seerr_install_dir }}"
@@ -84,7 +84,7 @@
   become_user: seerr
   when: (seerr_built_commit.content | default('') | b64decode | trim) != seerr_repository.after
 
-- name: Ensure seerr configuration directory exists.
+- name: Ensure Seerr configuration directory exists.
   ansible.builtin.file:
     path: /etc/seerr
     state: directory
@@ -92,7 +92,7 @@
     group: root
     mode: "0755"
 
-- name: Copy the seerr configuration template in place.
+- name: Copy the Seerr configuration template in place.
   ansible.builtin.template:
     src: "{{ seerr_config_template }}"
     dest: /etc/seerr/seerr.conf
@@ -101,7 +101,7 @@
     mode: "0644"
   notify: Restart seerr
 
-- name: Copy the systemd seerr configuration template in place.
+- name: Copy the systemd Seerr configuration template in place.
   ansible.builtin.template:
     src: "{{ seerr_systemd_template }}"
     dest: /etc/systemd/system/seerr.service
@@ -112,7 +112,7 @@
     - Reload systemd
     - Restart seerr
 
-- name: Ensure seerr is running and enabled on boot.
+- name: Ensure Seerr is running and enabled on boot.
   ansible.builtin.systemd_service:
     name: seerr
     state: started

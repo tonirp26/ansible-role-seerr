@@ -4,8 +4,7 @@ dependencies: []
 galaxy_info:
   role_name: "seerr"
   author: tonirp26
-  description: seerr installation for Linux.
-  company: none.
+  description: Seerr installation for Linux.
   license: "MIT"
   min_ansible_version: "2.15"
   platforms:
